@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mezőgazdasági gépész – Dízelmotor gyakorló kvíz</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f2;
+      color: #1e293b;
+    }
+
+    /* SVG interaktív jelölőpontok és alkatrészek stílusai */
+    .engine-part {
+      transition: filter 0.2s ease, opacity 0.2s ease;
+      cursor: pointer;
+    }
+    .engine-part:hover,
+    .engine-part.active-part {
+      filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.85));
+    }
+
+    .callout-group {
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .callout-group:hover .callout-circle,
+    .callout-group.active-callout .callout-circle {
+      fill: #d97706;
+      stroke: #ffffff;
+      stroke-width: 3px;
+    }
+    .callout-group:hover .callout-line,
+    .callout-group.active-callout .callout-line {
+      stroke: #d97706;
+      stroke-width: 3px;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-shadow-none {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+      .page-break-inside {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- Felső ragadós haladásjelző sáv -->
+  <div class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur border-b border-slate-700 text-white shadow-md no-print">
+    <div class="max-w-5xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-700 text-amber-400 font-bold text-sm">
+          MG
+        </span>
+        <span class="font-semibold text-sm sm:text-base tracking-tight">Dízelmotor alkatrészei és működése</span>
+      </div>
+      <div class="flex items-center gap-3 flex-1 max-w-xs sm:max-w-md justify-end">
+        <div class="w-full bg-slate-700 rounded-full h-2.5 overflow-hidden">
+          <div id="progressBar" class="bg-amber-500 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <span id="progressText" class="text-xs sm:text-sm font-semibold text-amber-400 whitespace-nowrap">0 / 18 kész</span>
+        <button type="button" id="toggleTeacherPanelBtn"
+          class="ml-1 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-600 text-xs font-medium transition whitespace-nowrap"
+          title="Tanári Formspree bekötés és megosztási link">
+          <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          Tanári beállítás
+        </button>
+      </div>
+    </div>
+
+    <!-- Lenyitható Tanári Formspree beállító panel -->
+    <div id="teacherPanel" class="hidden bg-slate-800 border-t border-slate-700">
+      <div class="max-w-5xl mx-auto px-4 py-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-amber-400">Tanári beállítás – Automatikus e-mail értesítés (Formspree)</h3>
+            <p class="text-xs text-slate-300 mt-0.5">
+              Illeszd be a saját <code class="bg-slate-900 px-1.5 py-0.5 rounded text-amber-300">https://formspree.io/f/...</code> végpontodat, majd másold ki az egyedi diák-linket!
+            </p>
+          </div>
+          <span id="formspreeStatusBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-700 text-slate-300">
+            Állapot: Nincs megadva
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
+          <div class="md:col-span-6">
+            <input type="url" id="formspreeUrlInput"
+              placeholder="https://formspree.io/f/xxxxxxx"
+              class="w-full rounded-xl bg-slate-900 border border-slate-600 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-amber-400 outline-none" />
+          </div>
+          <div class="md:col-span-6 flex flex-wrap gap-2">
+            <button type="button" id="saveFormspreeBtn"
+              class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold transition">
+              Link mentése
+            </button>
+            <button type="button" id="copyShareLinkBtn"
+              class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold transition inline-flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              Megosztási link másolása
+            </button>
+          </div>
+        </div>
+        <p id="teacherPanelNotice" class="hidden text-xs font-medium text-emerald-300"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fejléc -->
+  <header class="bg-gradient-to-br from-emerald-950 via-emerald-900 to-slate-900 text-white py-10 px-4 shadow-lg border-b-4 border-amber-500">
+    <div class="max-w-5xl mx-auto">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-800/70 border border-emerald-600/50 text-amber-300 text-xs font-semibold uppercase tracking-wider mb-3">
+        Gyakorló kvíz • 18 kérdés • 20 pont
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+        Mezőgazdasági gépész – Dízelmotor alkatrészei és működése
+      </h1>
+      <p class="mt-2 text-emerald-100/90 text-base sm:text-lg max-w-3xl">
+        Dízelmotor felépítése, főbb szerkezeti elemei és működési alapelvei. Add meg a neved, töltsd ki a feladatokat, majd kattints a beküldés gombra!
+      </p>
+    </div>
+  </header>
+
+  <!-- Fő tartalom -->
+  <main class="max-w-5xl w-full mx-auto px-4 py-8 flex-1 space-y-8">
+
+    <!-- Értesítési sáv (hibaüzenetekhez alert() helyett) -->
+    <div id="alertBanner" class="hidden rounded-xl border-l-4 border-red-600 bg-red-50 p-4 text-red-900 shadow-sm no-print" role="alert">
+      <div class="flex items-start gap-3">
+        <svg class="w-6 h-6 text-red-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+        <div>
+          <h3 class="font-bold text-sm sm:text-base" id="alertTitle">Hiányzó adat</h3>
+          <p class="text-sm mt-0.5" id="alertMessage"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Eredménylap (beküldés után jelenik meg legfelül) -->
+    <section id="resultSection" class="hidden bg-white rounded-2xl border-2 border-emerald-700 shadow-xl overflow-hidden print-shadow-none">
+      <div class="bg-emerald-900 text-white px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="text-xs uppercase tracking-wider text-amber-300 font-bold">Hivatalos kiértékelés</span>
+          <h2 class="text-xl sm:text-2xl font-bold mt-0.5">Teszt eredmény összesítő</h2>
+        </div>
+        <button type="button" onclick="window.print()" class="no-print inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-4 py-2.5 rounded-xl shadow transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          Nyomtatás / Mentés PDF-be
+        </button>
+      </div>
+
+      <div class="p-6 sm:p-8">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+          <div class="md:col-span-2 space-y-2">
+            <p class="text-sm text-slate-500">Tanuló adatai:</p>
+            <p class="text-lg sm:text-xl font-bold text-slate-900" id="resStudentInfo">—</p>
+            <p class="text-xs text-slate-500" id="resTimestamp"></p>
+            <div class="pt-2">
+              <span id="resGradeBadge" class="inline-block px-4 py-1.5 rounded-lg font-bold text-base bg-emerald-100 text-emerald-900">
+                Érdemjegy javaslat: —
+              </span>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 text-center">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Elért pontszám</div>
+            <div class="text-3xl sm:text-4xl font-extrabold text-emerald-800 my-1" id="resScore">0 / 20 pont</div>
+            <div class="text-base font-bold text-amber-600" id="resPercent">0%</div>
+          </div>
+        </div>
+
+        <!-- Formspree beküldési visszajelző sáv -->
+        <div id="submissionDeliveryBanner" class="mt-5 p-4 rounded-xl border text-sm flex items-start gap-3"></div>
+
+        <div class="mt-6 pt-4 border-t border-slate-200 text-sm text-slate-600 flex flex-wrap justify-between gap-2">
+          <span>Ponthatárok: 0–39%: Elégtelen (1) | 40–54%: Elégséges (2) | 55–69%: Közepes (3) | 70–84%: Jó (4) | 85–100%: Jeles (5)</span>
+          <span class="font-medium text-emerald-800">Részletes javítás lentebb ↓</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tanuló adatai -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm print-shadow-none">
+      <h2 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+        <span class="w-2 h-6 bg-amber-500 rounded-full"></span>
+        Tanuló azonosítása
+      </h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <div>
+          <label for="studentName" class="block text-sm font-semibold text-slate-700 mb-1.5">
+            Tanuló neve <span class="text-red-600">*</span>
+          </label>
+          <input
+            type="text"
+            id="studentName"
+            placeholder="Pl. Nagy Gábor"
+            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-900 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 outline-none transition"
+          />
+        </div>
+        <div>
+          <label for="studentClass" class="block text-sm font-semibold text-slate-700 mb-1.5">
+            Osztály / Csoport <span class="text-red-600">*</span>
+          </label>
+          <input
+            type="text"
+            id="studentClass"
+            placeholder="Pl. 11.B – Mezőgazdasági gépész"
+            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-900 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 outline-none transition"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- I. RÉSZ: Képfelismerés -->
+    <section class="space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm print-shadow-none">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">I. rész • 8 kérdés (8 pont)</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Képfelismerés – Dízelmotor szerkezeti metszete</h2>
+          </div>
+          <span class="text-xs bg-amber-100 text-amber-900 font-semibold px-3 py-1.5 rounded-lg border border-amber-300 no-print">
+            Tipp: Kattints a számokra vagy alkatrészekre a kiemeléshez!
+          </span>
+        </div>
+        <p class="text-sm text-slate-600 mb-5">
+          Tanulmányozd az alábbi dízelmotor-metszeti ábrát, majd az 1–8. kérdéseknél válaszd ki a számmal jelölt szerkezeti elem pontos megnevezését!
+        </p>
+
+        <!-- Interaktív SVG Dízelmotor Metszet -->
+        <div class="bg-slate-900 rounded-2xl p-3 sm:p-5 border border-slate-700 shadow-inner">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
+            <span class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Négyütemű dízelmotor sematikus hosszmetszete</span>
+            <span id="selectedMarkerStatus" class="text-xs font-bold text-amber-400 bg-slate-800 px-3 py-1 rounded-full border border-slate-700">
+              Kiválasztott jelölés: nincs (kattints egy számra)
+            </span>
+          </div>
+
+          <div class="w-full overflow-hidden rounded-xl bg-slate-950 border border-slate-800">
+            <svg id="dieselEngineSvg" viewBox="0 0 900 560" class="w-full h-auto block select-none" role="img" aria-label="Dízelmotor metszeti ábra 1-től 8-ig számozott alkatrészekkel">
+              <defs>
+                <!-- Fém gradiens -->
+                <linearGradient id="metalGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#475569" />
+                  <stop offset="50%" stop-color="#94a3b8" />
+                  <stop offset="100%" stop-color="#334155" />
+                </linearGradient>
+                <linearGradient id="pistonGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#cbd5e1" />
+                  <stop offset="50%" stop-color="#f8fafc" />
+                  <stop offset="100%" stop-color="#94a3b8" />
+                </linearGradient>
+                <linearGradient id="headGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#3b4d42" />
+                  <stop offset="100%" stop-color="#1e2923" />
+                </linearGradient>
+                <linearGradient id="crankcaseGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#334155" />
+                  <stop offset="100%" stop-color="#1e293b" />
+                </linearGradient>
+                <linearGradient id="oilGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#b45309" stop-opacity="0.85" />
+                  <stop offset="100%" stop-color="#78350f" stop-opacity="0.95" />
+                </linearGradient>
+                <pattern id="hatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                  <line x1="0" y1="0" x2="0" y2="8" stroke="#64748b" stroke-width="1.5" stroke-opacity="0.35" />
+                </pattern>
+              </defs>
+
+              <!-- Háttér rács -->
+              <rect width="900" height="560" fill="#0f172a" />
+              <g stroke="#1e293b" stroke-width="1">
+                <line x1="0" y1="100" x2="900" y2="100" />
+                <line x1="0" y1="200" x2="900" y2="200" />
+                <line x1="0" y1="300" x2="900" y2="300" />
+                <line x1="0" y1="400" x2="900" y2="400" />
+                <line x1="0" y1="500" x2="900" y2="500" />
+                <line x1="150" y1="0" x2="150" y2="560" />
+                <line x1="300" y1="0" x2="300" y2="560" />
+                <line x1="450" y1="0" x2="450" y2="560" />
+                <line x1="600" y1="0" x2="600" y2="560" />
+                <line x1="750" y1="0" x2="750" y2="560" />
+              </g>
+
+              <!-- 7. FORGATTYÚSHÁZ / HENGERBLOKK (külső ház) -->
+              <g id="part-7" class="engine-part" data-num="7">
+                <!-- Hengerblokk és forgattyúsház öntvény -->
+                <path d="M 320 155 L 580 155 L 580 310 L 615 340 L 615 425 L 285 425 L 285 340 L 320 310 Z"
+                      fill="url(#crankcaseGrad)" stroke="#94a3b8" stroke-width="3" />
+                <path d="M 320 155 L 580 155 L 580 310 L 615 340 L 615 425 L 285 425 L 285 340 L 320 310 Z"
+                      fill="url(#hatch)" />
+                <!-- Belső forgattyústér üreg -->
+                <path d="M 375 155 L 525 155 L 525 315 C 565 330, 585 365, 585 425 L 315 425 C 315 365, 335 330, 375 315 Z"
+                      fill="#0b1120" stroke="#475569" stroke-width="2" />
+                <!-- Hengerpersely falak -->
+                <rect x="367" y="155" width="8" height="155" fill="#64748b" />
+                <rect x="525" y="155" width="8" height="155" fill="#64748b" />
+              </g>
+
+              <!-- 8. OLAJTEKNŐ (legalsó olajtároló tál) -->
+              <g id="part-8" class="engine-part" data-num="8">
+                <path d="M 280 425 L 620 425 L 595 510 C 590 522, 580 528, 565 528 L 335 528 C 320 528, 310 522, 305 510 Z"
+                      fill="#1e293b" stroke="#94a3b8" stroke-width="3" />
+                <!-- Motorolaj szint az olajteknőben -->
+                <path d="M 304 468 L 596 468 L 585 505 C 581 515, 574 519, 562 519 L 338 519 C 326 519, 319 515, 315 505 Z"
+                      fill="url(#oilGrad)" />
+                <!-- Olajleeresztő csavar alul -->
+                <rect x="438" y="528" width="24" height="9" rx="2" fill="#64748b" stroke="#cbd5e1" stroke-width="1.5" />
+              </g>
+
+              <!-- 2. HENGERFEJ (a hengert felülről lezáró blokk) -->
+              <g id="part-2" class="engine-part" data-num="2">
+                <rect x="305" y="75" width="290" height="80" rx="8" fill="url(#headGrad)" stroke="#10b981" stroke-width="2.5" />
+                <!-- Szívó- és kipufogócsatorna utalás -->
+                <path d="M 305 102 L 365 102 L 395 140 L 380 155 L 350 120 L 305 120 Z" fill="#0f172a" stroke="#475569" stroke-width="1.5" />
+                <path d="M 595 102 L 535 102 L 505 140 L 520 155 L 550 120 L 595 120 Z" fill="#0f172a" stroke="#475569" stroke-width="1.5" />
+                <!-- Szelepek -->
+                <line x1="395" y1="82" x2="395" y2="152" stroke="#cbd5e1" stroke-width="4" />
+                <path d="M 381 153 L 409 153 L 395 146 Z" fill="#e2e8f0" />
+                <line x1="505" y1="82" x2="505" y2="152" stroke="#cbd5e1" stroke-width="4" />
+                <path d="M 491 153 L 519 153 L 505 146 Z" fill="#e2e8f0" />
+                <!-- Hengerfejtömítés vonal -->
+                <line x1="315" y1="155" x2="585" y2="155" stroke="#f59e0b" stroke-width="3" stroke-dasharray="6,3" />
+              </g>
+
+              <!-- 1. BEFECSKENDEZŐ (hengerfejbe nyúló üzemanyag-befecskendező) -->
+              <g id="part-1" class="engine-part" data-num="1">
+                <!-- Befecskendező test -->
+                <rect x="437" y="22" width="26" height="58" rx="4" fill="#e2e8f0" stroke="#0f172a" stroke-width="2" />
+                <rect x="441" y="80" width="18" height="68" fill="#cbd5e1" stroke="#334155" stroke-width="1.5" />
+                <!-- Porlasztócsúcs benyúlik az égéstérbe -->
+                <polygon points="444,148 456,148 450,164" fill="#f59e0b" />
+                <!-- Üzemanyag-csatlakozó csonk -->
+                <path d="M 463 36 L 485 26 L 489 34 L 463 46 Z" fill="#94a3b8" />
+                <!-- Porlasztott üzemanyag sugár -->
+                <path d="M 450 165 L 425 184 M 450 165 L 450 188 M 450 165 L 475 184"
+                      stroke="#fbbf24" stroke-width="2" stroke-dasharray="3,3" />
+              </g>
+
+              <!-- 3. DUGATTYÚ (a hengerben mozgó dugattyútest gyűrűkkel) -->
+              <g id="part-3" class="engine-part" data-num="3">
+                <!-- Dugattyútest -->
+                <rect x="377" y="192" width="146" height="86" rx="6" fill="url(#pistonGrad)" stroke="#334155" stroke-width="2" />
+                <!-- Égéstér-mélyedés (omega kamra) a dugattyútetőn -->
+                <path d="M 415 192 Q 450 212 485 192" fill="#475569" stroke="#334155" stroke-width="1.5" />
+                <!-- Dugattyúgyűrűk (3 db) -->
+                <line x1="377" y1="208" x2="523" y2="208" stroke="#0f172a" stroke-width="3" />
+                <line x1="377" y1="217" x2="523" y2="217" stroke="#0f172a" stroke-width="3" />
+                <line x1="377" y1="226" x2="523" y2="226" stroke="#0f172a" stroke-width="3" />
+                <!-- Dugattyúcsapszeg -->
+                <circle cx="450" cy="252" r="14" fill="#64748b" stroke="#1e293b" stroke-width="2.5" />
+              </g>
+
+              <!-- 4. HAJTÓKAR (dugattyút és főtengelyt összekötő rúd) -->
+              <g id="part-4" class="engine-part" data-num="4">
+                <!-- Hajtókarszár (kissé döntött helyzetben a forgattyúcsap felé) -->
+                <polygon points="440,252 460,252 496,356 468,356" fill="url(#metalGrad)" stroke="#1e293b" stroke-width="2" />
+                <!-- Kisfej (dugattyúcsapszegnél) -->
+                <circle cx="450" cy="252" r="10" fill="#cbd5e1" stroke="#1e293b" stroke-width="2" />
+                <!-- Nagyfej (forgattyúcsapnál) -->
+                <circle cx="482" cy="356" r="22" fill="#94a3b8" stroke="#1e293b" stroke-width="2.5" />
+              </g>
+
+              <!-- 6. LENDKERÉK (főtengely végén lévő nagy tárcsa) -->
+              <g id="part-6" class="engine-part" data-num="6">
+                <!-- Nagy lendítőkerék tárcsa a bal oldalon -->
+                <rect x="232" y="292" width="32" height="176" rx="6" fill="#475569" stroke="#cbd5e1" stroke-width="2.5" />
+                <!-- Fogaskoszorú jelzés a lendkerék peremén -->
+                <line x1="230" y1="298" x2="230" y2="462" stroke="#f59e0b" stroke-width="3" stroke-dasharray="4,4" />
+                <!-- Tengelycsonk összekötés -->
+                <rect x="264" y="366" width="52" height="28" fill="#64748b" stroke="#1e293b" stroke-width="2" />
+              </g>
+
+              <!-- 5. FŐTENGELY (forgattyús tengely a forgattyúsházban) -->
+              <g id="part-5" class="engine-part" data-num="5">
+                <!-- Főcsapágy tengelyvonal -->
+                <rect x="315" y="368" width="270" height="24" fill="#94a3b8" stroke="#1e293b" stroke-width="2" />
+                <!-- Forgattyúkarok / ellensúlyok -->
+                <rect x="425" y="342" width="22" height="68" rx="6" fill="#cbd5e1" stroke="#0f172a" stroke-width="2" />
+                <rect x="515" y="342" width="22" height="68" rx="6" fill="#cbd5e1" stroke="#0f172a" stroke-width="2" />
+                <!-- Forgattyúcsap (amire a hajtókar nagyfeje kapcsolódik) -->
+                <circle cx="482" cy="356" r="13" fill="#e2e8f0" stroke="#0f172a" stroke-width="2.5" />
+                <!-- Főtengely középvonal jelzés -->
+                <circle cx="450" cy="380" r="9" fill="#475569" stroke="#f8fafc" stroke-width="1.5" />
+              </g>
+
+              <!-- SZÁMOZOTT JELÖLŐPONTOK ÉS MUTATÓVONALAK (1–8) -->
+              <!-- 1: Befecskendező -->
+              <g class="callout-group" data-num="1" transform="translate(0,0)">
+                <line class="callout-line" x1="437" y1="45" x2="165" y2="45" stroke="#fbbf24" stroke-width="2.5" />
+                <circle cx="437" cy="45" r="4.5" fill="#fbbf24" />
+                <circle class="callout-circle" cx="145" cy="45" r="20" fill="#065f46" stroke="#fbbf24" stroke-width="2.5" />
+                <text x="145" y="51" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="800">1</text>
+              </g>
+
+              <!-- 2: Hengerfej -->
+              <g class="callout-group" data-num="2">
+                <line class="callout-line" x1="305" y1="115" x2="165" y2="115" stroke="#fbbf24" stroke-width="2.5" />
+                <circle cx="305" cy="115" r="4.5" fill="#fbbf24" />
+                <circle class="callout-circle" cx="145" cy="115" r="20" fill="#065f46" stroke="#fbbf24" stroke-width="2.5" />
+                <text x="145" y="121" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="800">2</text>
+              </g>
+
+              <!-- 3: Dugattyú -->
+              <g class="callout-group" data-num="3">
+                <line class="callout-line" x1="523" y1="220" x2="735" y2="220" stroke="#fbbf24" stroke-width="2.5" />
+                <circle cx="523" cy="220" r="4.5" fill="#fbbf24" />
+                <circle class="callout-circle" cx="755" cy="220" r="20" fill="#065f46" stroke="#fbbf24" stroke-width="2.5" />
+                <text x="755" y="226" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="800">3</text>
+              </g>
+
+              <!-- 4: Hajtókar -->
+              <g class="callout-group" data-num="4">
+                <line class="callout-line" x1="472" y1="295" x2="735" y2="295" stroke="#fbbf24" stroke-width="2.5" />
+                <circle cx="472" cy="295" r="4.5" fill="#fbbf24" />
+                <circle class="callout-circle" cx="755" cy="295" r="20" fill="#065f46" stroke="#fbbf24" stroke-width="2.5" />
+                <text x="755" y="301" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="800">4</text>
+              </g>
+
+              <!-- 5: Főtengely -->
+              <g class="callout-group" data-num="5">
+                <line class="callout-line" x1="540" y1="380" x2="735" y2="380" stroke="#fbbf24" stroke-width="2.5" />
+                <circle cx="540" cy="380" r="4.5" fill="#fbbf24" />
+                <circle class="callout-circle" cx="755" cy="380" r="20" fill="#065f46" stroke="#fbbf24" stroke-width="2.5" />
+                <text x="755" y="386" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="800">5</text>
+              </g>
+
+              <!-- 6: Lendkerék -->
+              <g class="callout-group" data-num="6">
+                <line class="callout-line" x1="232" y1="380" x2="165" y2="380" stroke="#fbbf24" stroke-width="2.5" />
+                <circle cx="232" cy="380" r="4.5" fill="#fbbf24" />
+                <circle class="callout-circle" cx="145" cy="380" r="20" fill="#065f46" stroke="#fbbf24" stroke-width="2.5" />
+                <text x="145" y="386" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="800">6</text>
+              </g>
+
+              <!-- 7: Forgattyúsház -->
+              <g class="callout-group" data-num="7">
+                <line class="callout-line" x1="305" y1="330" x2="165" y2="275" stroke="#fbbf24" stroke-width="2.5" />
+                <circle cx="305" cy="330" r="4.5" fill="#fbbf24" />
+                <circle class="callout-circle" cx="145" cy="275" r="20" fill="#065f46" stroke="#fbbf24" stroke-width="2.5" />
+                <text x="145" y="281" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="800">7</text>
+              </g>
+
+              <!-- 8: Olajteknő -->
+              <g class="callout-group" data-num="8">
+                <line class="callout-line" x1="590" y1="490" x2="735" y2="490" stroke="#fbbf24" stroke-width="2.5" />
+                <circle cx="590" cy="490" r="4.5" fill="#fbbf24" />
+                <circle class="callout-circle" cx="755" cy="490" r="20" fill="#065f46" stroke="#fbbf24" stroke-width="2.5" />
+                <text x="755" y="496" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="800">8</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- I. rész kérdései (1–8) -->
+      <div id="section1Container" class="space-y-4"></div>
+    </section>
+
+    <!-- II. RÉSZ: Feleletválasztós kérdések (9–13) -->
+    <section class="space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm print-shadow-none">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">II. rész • 5 kérdés (5 pont)</span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Feleletválasztós szakmai kérdések</h2>
+        <p class="text-sm text-slate-600 mt-1">Válaszd ki az egyetlen helyes választ minden kérdésnél!</p>
+      </div>
+      <div id="section2Container" class="space-y-4"></div>
+    </section>
+
+    <!-- III. RÉSZ: Igaz – Hamis állítások (14–16) -->
+    <section class="space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm print-shadow-none">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">III. rész • 3 kérdés (3 pont)</span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Igaz – Hamis állítások</h2>
+        <p class="text-sm text-slate-600 mt-1">Döntsd el az alábbi állításokról, hogy igazak vagy hamisak!</p>
+      </div>
+      <div id="section3Container" class="space-y-4"></div>
+    </section>
+
+    <!-- IV. RÉSZ: Rövid válaszos feladatok (17–18) -->
+    <section class="space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm print-shadow-none">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">IV. rész • 2 kérdés (4 pont)</span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Rövid szöveges válaszok</h2>
+        <p class="text-sm text-slate-600 mt-1">Fogalmazd meg röviden, szakszerűen a válaszodat!</p>
+      </div>
+      <div id="section4Container" class="space-y-4"></div>
+    </section>
+
+    <!-- Beküldés / Újrakezdés gombok -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-wrap items-center justify-between gap-4 no-print">
+      <button
+        type="button"
+        id="resetBtn"
+        class="px-5 py-3 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-100 transition"
+      >
+        Összes válasz törlése
+      </button>
+
+      <button
+        type="button"
+        id="submitBtn"
+        class="px-7 py-3.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-base shadow-md hover:shadow-lg transition flex items-center gap-2"
+      >
+        <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span id="submitBtnText">Teszt befejezése és beküldése</span>
+      </button>
+    </section>
+
+  </main>
+
+  <footer class="bg-slate-900 text-slate-400 text-xs text-center py-6 px-4 mt-12 no-print">
+    Mezőgazdasági gépész – Dízelmotor alkatrészei és működése • Gyakorló kvíz
+  </footer>
+
+  <script>
+    // ALAPÉRTELMEZETT FORMSPREE VÉGPONT (ha ide bemásolod a saját https://formspree.io/f/... linkedet, minden diáknál automatikusan él)
+    const FORMSPREE_ENDPOINT = "IDE_MASOLD_A_FORMSPREE_LINKET";
+    const STORAGE_KEY_FORMSPREE = "mg_diesel_quiz_formspree_url";
+
+    // A 18 kérdés pontos adatstruktúrája (összesen 20 pont)
+    const QUIZ_DATA = [
+      // I. RÉSZ: Képfelismerés (1–8. kérdés, 1-1 pont)
+      {
+        id: 1,
+        section: 1,
+        type: 'choice',
+        points: 1,
+        markerNum: 1,
+        question: '1. Az ábrán 1-es számmal jelölt alkatrész melyik?',
+        options: ['Befecskendező', 'Izzítógyertya', 'Porlasztócsúcs-tartó', 'Szelep'],
+        correctIndex: 0,
+        explanation: 'Az 1-es jelölés a hengerfejbe nyúló üzemanyag-befecskendezőt (injektort) mutatja, amely nagy nyomással porlasztja a gázolajat az égéstérbe.'
+      },
+      {
+        id: 2,
+        section: 1,
+        type: 'choice',
+        points: 1,
+        markerNum: 2,
+        question: '2. Az ábrán 2-es számmal jelölt alkatrész melyik?',
+        options: ['Hengerfej', 'Forgattyúsház', 'Olajteknő', 'Lendkerék'],
+        correctIndex: 0,
+        explanation: 'A 2-es jelölés a hengerfej, amely felülről zárja le a hengert, és helyet ad a szelepeknek, csatornáknak, valamint a befecskendezőnek.'
+      },
+      {
+        id: 3,
+        section: 1,
+        type: 'choice',
+        points: 1,
+        markerNum: 3,
+        question: '3. Az ábrán 3-as számmal jelölt alkatrész melyik?',
+        options: ['Hajtókar', 'Dugattyú', 'Főtengely', 'Lendkerék'],
+        correctIndex: 1,
+        explanation: 'A 3-as jelölés a hengerben alternáló (egyenes vonalú) mozgást végző dugattyú a dugattyúgyűrűkkel.'
+      },
+      {
+        id: 4,
+        section: 1,
+        type: 'choice',
+        points: 1,
+        markerNum: 4,
+        question: '4. Az ábrán 4-es számmal jelölt alkatrész melyik?',
+        options: ['Hajtókar', 'Hengerfej', 'Olajteknő', 'Befecskendező'],
+        correctIndex: 0,
+        explanation: 'A 4-es jelölés a hajtókar, amely összeköti a dugattyút a főtengely forgattyúcsapjával.'
+      },
+      {
+        id: 5,
+        section: 1,
+        type: 'choice',
+        points: 1,
+        markerNum: 5,
+        question: '5. Az ábrán 5-ös számmal jelölt alkatrész melyik?',
+        options: ['Főtengely', 'Vezérműtengely', 'Lendkerék', 'Olajszivattyú'],
+        correctIndex: 0,
+        explanation: 'Az 5-ös jelölés a forgattyús tengely (főtengely), amely a dugattyúk egyenes vonalú mozgását forgó mozgássá alakítja.'
+      },
+      {
+        id: 6,
+        section: 1,
+        type: 'choice',
+        points: 1,
+        markerNum: 6,
+        question: '6. Az ábrán 6-os számmal jelölt alkatrész melyik?',
+        options: ['Dugattyú', 'Lendkerék', 'Hengerfej', 'Hajtókar'],
+        correctIndex: 1,
+        explanation: 'A 6-os jelölés a főtengely végére szerelt nagy tehetetlenségű tárcsa, a lendkerék.'
+      },
+      {
+        id: 7,
+        section: 1,
+        type: 'choice',
+        points: 1,
+        markerNum: 7,
+        question: '7. Az ábrán 7-es számmal jelölt alkatrész melyik?',
+        options: ['Forgattyúsház', 'Olajteknő', 'Hengerfej', 'Befecskendező'],
+        correctIndex: 0,
+        explanation: 'A 7-es jelölés a forgattyúsház, amely magában foglalja és csapágyazza a főtengelyt.'
+      },
+      {
+        id: 8,
+        section: 1,
+        type: 'choice',
+        points: 1,
+        markerNum: 8,
+        question: '8. Az ábrán 8-as számmal jelölt alkatrész melyik?',
+        options: ['Lendkerék', 'Olajteknő', 'Hajtókar', 'Dugattyú'],
+        correctIndex: 1,
+        explanation: 'A 8-as jelölés a motor legalsó részén elhelyezkedő olajteknő, amely a kenőolaj tárolására szolgál.'
+      },
+
+      // II. RÉSZ: Feleletválasztós kérdések (9–13. kérdés, 1-1 pont)
+      {
+        id: 9,
+        section: 2,
+        type: 'choice',
+        points: 1,
+        question: '9. Mi a dugattyú elsődleges feladata a dízelmotorban?',
+        options: [
+          'A hőenergia mechanikai munkává alakításában részt venni',
+          'Az olaj nyomásának szabályozása',
+          'A főtengely kenése',
+          'A hűtőfolyadék keringetése'
+        ],
+        correctIndex: 0,
+        explanation: 'A dugattyú felveszi az égés során keletkező gáznyomást, és a hajtókaron keresztül mechanikai munkává alakítva továbbítja azt a főtengelynek.'
+      },
+      {
+        id: 10,
+        section: 2,
+        type: 'choice',
+        points: 1,
+        question: '10. Mi köti össze a dugattyút a főtengellyel?',
+        options: ['Lendkerék', 'Hajtókar', 'Vezérműtengely', 'Olajszivattyú'],
+        correctIndex: 1,
+        explanation: 'A hajtókar kisfeje a dugattyúcsapszeghez, nagyfeje pedig a főtengely forgattyúcsapjához kapcsolódik.'
+      },
+      {
+        id: 11,
+        section: 2,
+        type: 'choice',
+        points: 1,
+        question: '11. Mi a lendkerék egyik fő feladata?',
+        options: [
+          'A motor forgásának egyenletesebbé tétele',
+          'Az üzemanyag porlasztása',
+          'A szelepek nyitása',
+          'A motorolaj szűrése'
+        ],
+        correctIndex: 0,
+        explanation: 'A lendkerék tömegtehetetlenségénél fogva tárolja a mozgási energiát, átsegíti a dugattyút a holtpontokon és csökkenti a fordulatszám-ingadozást.'
+      },
+      {
+        id: 12,
+        section: 2,
+        type: 'choice',
+        points: 1,
+        question: '12. Hol található az olajteknő?',
+        options: [
+          'A hengerfej tetején',
+          'A motor alsó részén',
+          'A szívócsőben',
+          'A kipufogódobban'
+        ],
+        correctIndex: 1,
+        explanation: 'Az olajteknő alulról zárja le a forgattyúsházat, és összegyűjti a motor kenőrendszeréből visszafolyó motorolajat.'
+      },
+      {
+        id: 13,
+        section: 2,
+        type: 'choice',
+        points: 1,
+        question: '13. Mi a befecskendező feladata?',
+        options: [
+          'A levegő hűtése',
+          'Az üzemanyag megfelelő időben és porlasztással történő bejuttatása',
+          'A főtengely kiegyensúlyozása',
+          'A motorolaj tisztítása'
+        ],
+        correctIndex: 1,
+        explanation: 'A dízelmotorban a befecskendező nagy nyomáson, finoman porlasztva és pontosan ütemezve juttatja a gázolajat az összesűrített, forró levegőbe.'
+      },
+
+      // III. RÉSZ: Igaz – Hamis állítások (14–16. kérdés, 1-1 pont)
+      {
+        id: 14,
+        section: 3,
+        type: 'boolean',
+        points: 1,
+        question: '14. A főtengely a dugattyúk alternáló mozgását forgó mozgássá alakítja.',
+        options: ['Igaz', 'Hamis'],
+        correctIndex: 0,
+        explanation: 'Igaz. A forgattyús mechanizmus (dugattyú – hajtókar – főtengely) alakítja át az egyenes vonalú alternáló mozgást forgó mozgássá.'
+      },
+      {
+        id: 15,
+        section: 3,
+        type: 'boolean',
+        points: 1,
+        question: '15. A forgattyúsház a motorolaj tárolására szolgáló különálló edény, amely mindig a motor alján van.',
+        options: ['Igaz', 'Hamis'],
+        correctIndex: 1,
+        explanation: 'Hamis! A motor alsó olajtároló része az olajteknő. A forgattyúsház a főtengelyt befoglaló szerkezeti ház.'
+      },
+      {
+        id: 16,
+        section: 3,
+        type: 'boolean',
+        points: 1,
+        question: '16. A hengerfej a henger felső részét zárja le, és többek között szelepeket, illetve befecskendezőt is hordozhat.',
+        options: ['Igaz', 'Hamis'],
+        correctIndex: 0,
+        explanation: 'Igaz. A hengerfej felülről lezárja az égésteret, és benne helyezkednek el a szívó- és kipufogószelepek, valamint a befecskendezők.'
+      },
+
+      // IV. RÉSZ: Rövid válaszos feladatok (17–18. kérdés, 2-2 pont)
+      {
+        id: 17,
+        section: 4,
+        type: 'short',
+        points: 2,
+        question: '17. Nevezz meg két olyan alkatrészt, amely a dugattyú mozgását a főtengely forgásához kapcsolja vagy abban részt vesz!',
+        keywords: ['dugattyu', 'hajtokar', 'fotengely', 'csapszeg', 'forgattyu'],
+        sampleAnswer: 'Dugattyú és hajtókar (a főtengellyel együtt).',
+        explanation: 'A forgattyús hajtómű fő elemei a dugattyú, a dugattyúcsapszeg, a hajtókar és a főtengely.'
+      },
+      {
+        id: 18,
+        section: 4,
+        type: 'short',
+        points: 2,
+        question: '18. Írd le röviden, miért van szükség a motorban lendkerékre!',
+        keywords: ['egyenletes', 'forgas', 'ingadozas', 'fordulatszam', 'lendulet', 'kiegyenlit', 'holtpont'],
+        sampleAnswer: 'A forgás egyenletességének biztosítására, a fordulatszám-ingadozás mérséklésére és a holtpontokon való átlendítésre.',
+        explanation: 'Mivel a négyütemű motorban csak minden második főtengely-fordulatra esik egy munkaütem, a lendkerék tehetetlensége kiegyenlíti a forgást.'
+      }
+    ];
+
+    const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
+    let isSubmitted = false;
+
+    // Ékezetek eltávolítása a szöveges válaszok kulcsszó-ellenőrzéséhez
+    function normalizeText(text) {
+      return text
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim();
+    }
+
+    // Kérdések megjelenítése a megfelelő szekciókban
+    function renderAllQuestions() {
+      const containers = {
+        1: document.getElementById('section1Container'),
+        2: document.getElementById('section2Container'),
+        3: document.getElementById('section3Container'),
+        4: document.getElementById('section4Container')
+      };
+
+      Object.values(containers).forEach(c => (c.innerHTML = ''));
+
+      QUIZ_DATA.forEach(q => {
+        const card = document.createElement('article');
+        card.id = `q-card-${q.id}`;
+        card.className = 'bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm transition-colors print-shadow-none page-break-inside';
+
+        let markerBadge = '';
+        if (q.markerNum) {
+          markerBadge = `
+            <button type="button" onclick="highlightEngineMarker(${q.markerNum}, true)"
+              class="no-print inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-amber-100 hover:border-amber-400 hover:text-amber-900 transition">
+              <span>Mutasd az ábrán (#${q.markerNum})</span>
+            </button>
+          `;
+        }
+
+        let answerBody = '';
+        if (q.type === 'choice' || q.type === 'boolean') {
+          answerBody = `<div class="grid grid-cols-1 ${q.type === 'boolean' ? 'sm:grid-cols-2' : 'sm:grid-cols-2'} gap-3 mt-4">` +
+            q.options.map((opt, idx) => {
+              const prefix = q.type === 'choice' ? `${OPTION_LETTERS[idx]}) ` : '';
+              return `
+                <label id="opt-label-${q.id}-${idx}"
+                  class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-emerald-50/50 hover:border-emerald-400 transition select-none">
+                  <input type="radio" name="question_${q.id}" value="${idx}"
+                    class="w-4 h-4 text-emerald-700 accent-emerald-700 shrink-0"
+                    onchange="handleAnswerChange(${q.id}, ${q.markerNum || 'null'})" />
+                  <span class="text-sm sm:text-base font-medium text-slate-800">${prefix}${opt}</span>
+                </label>
+              `;
+            }).join('') +
+            `</div>`;
+        } else {
+          answerBody = `
+            <div class="mt-4">
+              <textarea id="short_input_${q.id}" rows="3"
+                placeholder="Írd ide a szakmai válaszodat..."
+                oninput="updateProgress()"
+                class="w-full rounded-xl border border-slate-300 p-3.5 text-sm sm:text-base text-slate-900 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 outline-none transition"></textarea>
+            </div>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-bold bg-slate-100 text-slate-700">
+                ${q.id}. feladat
+              </span>
+              ${markerBadge}
+            </div>
+            <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200" id="q-score-badge-${q.id}">
+              ${q.points} pont
+            </span>
+          </div>
+
+          <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">${q.question}</h3>
+          ${answerBody}
+
+          <!-- Kiértékelés után megjelenő visszajelzés -->
+          <div id="feedback_${q.id}" class="hidden mt-4 p-4 rounded-xl text-sm border"></div>
+        `;
+
+        containers[q.section].appendChild(card);
+      });
+    }
+
+    // SVG ábra interaktív kiemelés (nem árulja el az alkatrész nevét)
+    function highlightEngineMarker(num, scrollToSvg = false) {
+      document.querySelectorAll('.engine-part').forEach(el => el.classList.remove('active-part'));
+      document.querySelectorAll('.callout-group').forEach(el => el.classList.remove('active-callout'));
+
+      const partEl = document.getElementById(`part-${num}`);
+      const calloutEl = document.querySelector(`.callout-group[data-num="${num}"]`);
+
+      if (partEl) partEl.classList.add('active-part');
+      if (calloutEl) calloutEl.classList.add('active-callout');
+
+      const statusBadge = document.getElementById('selectedMarkerStatus');
+      if (statusBadge) {
+        statusBadge.textContent = `Kiválasztott jelölés az ábrán: ${num}. számú alkatrész`;
+      }
+
+      if (scrollToSvg) {
+        const svgEl = document.getElementById('dieselEngineSvg');
+        if (svgEl) {
+          svgEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+    }
+
+    // SVG kattintás eseménykezelők bekötése
+    function initSvgInteractions() {
+      document.querySelectorAll('.engine-part, .callout-group').forEach(el => {
+        el.addEventListener('click', () => {
+          const num = el.getAttribute('data-num');
+          if (num) highlightEngineMarker(Number(num), false);
+        });
+      });
+    }
+
+    // Válasz módosításakor haladás frissítése és az ábra adott pontjának kiemelése
+    function handleAnswerChange(questionId, markerNum) {
+      if (markerNum) {
+        highlightEngineMarker(markerNum, false);
+      }
+      updateProgress();
+    }
+
+    // Haladásjelző sáv frissítése
+    function updateProgress() {
+      let answeredCount = 0;
+      QUIZ_DATA.forEach(q => {
+        if (q.type === 'choice' || q.type === 'boolean') {
+          if (document.querySelector(`input[name="question_${q.id}"]:checked`)) {
+            answeredCount++;
+          }
+        } else {
+          const val = document.getElementById(`short_input_${q.id}`).value.trim();
+          if (val.length > 0) {
+            answeredCount++;
+          }
+        }
+      });
+
+      const pct = Math.round((answeredCount / QUIZ_DATA.length) * 100);
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('progressText').textContent = `${answeredCount} / ${QUIZ_DATA.length} kész`;
+    }
+
+    // Figyelmeztetés megjelenítése (alert() helyett)
+    function showBanner(title, message) {
+      const banner = document.getElementById('alertBanner');
+      document.getElementById('alertTitle').textContent = title;
+      document.getElementById('alertMessage').textContent = message;
+      banner.classList.remove('hidden');
+      banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function hideBanner() {
+      document.getElementById('alertBanner').classList.add('hidden');
+    }
+
+    // Aktív Formspree végpont lekérése (prioritás: 1. URL ?form= paraméter, 2. localStorage, 3. kódban megadott konstans)
+    function getActiveFormspreeEndpoint() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const urlParam = (params.get('form') || '').trim();
+        if (urlParam && urlParam.startsWith('https://formspree.io/')) {
+          return urlParam;
+        }
+      } catch (e) {
+        // URLSearchParams hiba figyelmen kívül hagyása
+      }
+
+      try {
+        const saved = (localStorage.getItem(STORAGE_KEY_FORMSPREE) || '').trim();
+        if (saved && saved.startsWith('https://formspree.io/')) {
+          return saved;
+        }
+      } catch (e) {
+        // localStorage korlátozás esetén folytatás
+      }
+
+      if (
+        FORMSPREE_ENDPOINT &&
+        FORMSPREE_ENDPOINT !== 'IDE_MASOLD_A_FORMSPREE_LINKET' &&
+        FORMSPREE_ENDPOINT.startsWith('https://formspree.io/')
+      ) {
+        return FORMSPREE_ENDPOINT.trim();
+      }
+
+      return '';
+    }
+
+    // Tanári beállító panel állapotának frissítése
+    function refreshTeacherPanelUI() {
+      const endpoint = getActiveFormspreeEndpoint();
+      const input = document.getElementById('formspreeUrlInput');
+      const badge = document.getElementById('formspreeStatusBadge');
+
+      if (endpoint) {
+        input.value = endpoint;
+        badge.textContent = 'Állapot: Bekötve (aktív)';
+        badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-900/80 text-emerald-300 border border-emerald-600';
+      } else {
+        badge.textContent = 'Állapot: Nincs megadva';
+        badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-700 text-slate-300';
+      }
+    }
+
+    // Tanári panel eseménykezelők inicializálása
+    function initTeacherPanel() {
+      const toggleBtn = document.getElementById('toggleTeacherPanelBtn');
+      const panel = document.getElementById('teacherPanel');
+      const saveBtn = document.getElementById('saveFormspreeBtn');
+      const copyBtn = document.getElementById('copyShareLinkBtn');
+      const input = document.getElementById('formspreeUrlInput');
+      const notice = document.getElementById('teacherPanelNotice');
+
+      refreshTeacherPanelUI();
+
+      toggleBtn.addEventListener('click', () => {
+        panel.classList.toggle('hidden');
+      });
+
+      saveBtn.addEventListener('click', () => {
+        const val = input.value.trim();
+        notice.classList.remove('hidden', 'text-red-300', 'text-emerald-300');
+
+        if (!val) {
+          try { localStorage.removeItem(STORAGE_KEY_FORMSPREE); } catch (e) {}
+          refreshTeacherPanelUI();
+          notice.classList.add('text-emerald-300');
+          notice.textContent = 'Mentett link törölve.';
+          return;
+        }
+
+        if (!val.startsWith('https://formspree.io/')) {
+          notice.classList.add('text-red-300');
+          notice.textContent = 'Hibás formátum! A linknek így kell kezdődnie: https://formspree.io/f/...';
+          return;
+        }
+
+        try {
+          localStorage.setItem(STORAGE_KEY_FORMSPREE, val);
+        } catch (e) {}
+
+        refreshTeacherPanelUI();
+        notice.classList.add('text-emerald-300');
+        notice.textContent = 'Formspree végpont elmentve! Most már kimásolhatod a megosztási linket a diákoknak.';
+      });
+
+      copyBtn.addEventListener('click', () => {
+        const val = input.value.trim() || getActiveFormspreeEndpoint();
+        notice.classList.remove('hidden', 'text-red-300', 'text-emerald-300');
+
+        if (!val || !val.startsWith('https://formspree.io/')) {
+          notice.classList.add('text-red-300');
+          notice.textContent = 'Előbb illeszd be a saját https://formspree.io/f/... végpontodat!';
+          input.focus();
+          return;
+        }
+
+        try {
+          localStorage.setItem(STORAGE_KEY_FORMSPREE, val);
+        } catch (e) {}
+        refreshTeacherPanelUI();
+
+        const shareUrl = new URL(window.location.href);
+        shareUrl.searchParams.set('form', val);
+        const finalShareUrl = shareUrl.toString();
+
+        // Megbízható vágólapra másolás (iframe-kompatibilis fallbackkel)
+        const tempInput = document.createElement('input');
+        tempInput.value = finalShareUrl;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        tempInput.setSelectionRange(0, 99999);
+        let copied = false;
+        try {
+          copied = document.execCommand('copy');
+        } catch (e) {
+          copied = false;
+        }
+        document.body.removeChild(tempInput);
+
+        if (copied) {
+          notice.classList.add('text-emerald-300');
+          notice.textContent = `Megosztási link vágólapra másolva! Ezt küldd el a diákoknak: ${finalShareUrl}`;
+        } else {
+          notice.classList.add('text-emerald-300');
+          notice.textContent = `Másold ki ezt a linket a diákoknak: ${finalShareUrl}`;
+        }
+      });
+    }
+
+    // Eredmények elküldése Formspree-re fetch POST kéréssel
+    async function sendResultsToFormspree(endpoint, payload) {
+      const deliveryBanner = document.getElementById('submissionDeliveryBanner');
+
+      if (!endpoint) {
+        deliveryBanner.className = 'mt-5 p-4 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-sm flex items-start gap-3';
+        deliveryBanner.innerHTML = `
+          <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <div>
+            <p class="font-bold">Nincs automatikus tanári beküldési link beállítva.</p>
+            <p class="mt-0.5">Kérjük, kattints a jobb felső <strong>„Nyomtatás / Mentés PDF-be”</strong> gombra, vagy készíts képernyőképet az eredményről, és küldd el a tanárodnak!</p>
+          </div>
+        `;
+        return;
+      }
+
+      deliveryBanner.className = 'mt-5 p-4 rounded-xl border border-slate-300 bg-slate-50 text-slate-800 text-sm flex items-center gap-3';
+      deliveryBanner.innerHTML = `
+        <span class="inline-block w-4 h-4 border-2 border-emerald-700 border-t-transparent rounded-full animate-spin shrink-0"></span>
+        <span>Eredmények továbbítása a tanárnak...</span>
+      `;
+
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (response.ok) {
+          deliveryBanner.className = 'mt-5 p-4 rounded-xl border border-emerald-400 bg-emerald-50 text-emerald-950 text-sm flex items-start gap-3';
+          deliveryBanner.innerHTML = `
+            <svg class="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+            <div>
+              <p class="font-bold text-emerald-900">Az eredményed sikeresen továbbítva lett a tanárnak!</p>
+              <p class="mt-0.5 text-emerald-800">Az elérhetőségi és pontszámadatok rögzítésre kerültek. Biztonsági másolatként PDF-be is lementheted.</p>
+            </div>
+          `;
+        } else {
+          throw new Error(`HTTP hiba: ${response.status}`);
+        }
+      } catch (error) {
+        deliveryBanner.className = 'mt-5 p-4 rounded-xl border border-red-300 bg-red-50 text-red-950 text-sm flex items-start gap-3';
+        deliveryBanner.innerHTML = `
+          <svg class="w-5 h-5 text-red-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <div>
+            <p class="font-bold">Az automatikus továbbítás nem sikerült.</p>
+            <p class="mt-0.5">Kérjük, mentsd el az oldalt PDF-ben (<strong>„Nyomtatás / Mentés PDF-be”</strong> gomb) vagy készíts képernyőképet, és küldd el a tanárodnak!</p>
+          </div>
+        `;
+      }
+    }
+
+    // Teszt kiértékelése
+    async function evaluateQuiz() {
+      const studentNameInput = document.getElementById('studentName');
+      const studentClassInput = document.getElementById('studentClass');
+      const studentName = studentNameInput.value.trim();
+      const studentClass = studentClassInput.value.trim();
+
+      if (!studentName || !studentClass) {
+        if (!studentName) {
+          studentNameInput.classList.add('border-red-500', 'ring-2', 'ring-red-500/20');
+        } else {
+          studentNameInput.classList.remove('border-red-500', 'ring-2', 'ring-red-500/20');
+        }
+        if (!studentClass) {
+          studentClassInput.classList.add('border-red-500', 'ring-2', 'ring-red-500/20');
+        } else {
+          studentClassInput.classList.remove('border-red-500', 'ring-2', 'ring-red-500/20');
+        }
+
+        showBanner(
+          'A tanuló neve és osztálya kötelező!',
+          'Kérjük, add meg a teljes nevedet és az osztályodat/csoportodat a teszt tetején a kiértékelés és beküldés előtt!'
+        );
+        (!studentName ? studentNameInput : studentClassInput).focus();
+        return;
+      }
+
+      studentNameInput.classList.remove('border-red-500', 'ring-2', 'ring-red-500/20');
+      studentClassInput.classList.remove('border-red-500', 'ring-2', 'ring-red-500/20');
+      hideBanner();
+
+      let totalEarned = 0;
+      const maxPoints = QUIZ_DATA.reduce((sum, q) => sum + q.points, 0);
+      const summaryLines = [];
+      const wrongLines = [];
+      let q17Report = '';
+      let q18Report = '';
+
+      QUIZ_DATA.forEach(q => {
+        const card = document.getElementById(`q-card-${q.id}`);
+        const fb = document.getElementById(`feedback_${q.id}`);
+        const badge = document.getElementById(`q-score-badge-${q.id}`);
+
+        card.classList.remove('border-slate-200', 'border-emerald-500', 'border-red-400', 'border-amber-400');
+        fb.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-950', 'bg-red-50', 'border-red-300', 'text-red-950', 'bg-amber-50', 'border-amber-300', 'text-amber-950');
+
+        if (q.type === 'choice' || q.type === 'boolean') {
+          const radios = document.querySelectorAll(`input[name="question_${q.id}"]`);
+          let selectedIdx = -1;
+          radios.forEach(r => {
+            r.disabled = true;
+            if (r.checked) selectedIdx = Number(r.value);
+          });
+
+          // Opciók színezése
+          q.options.forEach((_, idx) => {
+            const lbl = document.getElementById(`opt-label-${q.id}-${idx}`);
+            lbl.classList.remove('hover:bg-emerald-50/50', 'hover:border-emerald-400');
+            if (idx === q.correctIndex) {
+              lbl.classList.add('bg-emerald-100/80', 'border-emerald-600', 'font-bold');
+            } else if (idx === selectedIdx && selectedIdx !== q.correctIndex) {
+              lbl.classList.add('bg-red-100/80', 'border-red-500');
+            }
+          });
+
+          const prefix = q.type === 'choice' ? `${OPTION_LETTERS[q.correctIndex]}) ` : '';
+          const correctText = `${prefix}${q.options[q.correctIndex]}`;
+          const chosenText = selectedIdx === -1
+            ? 'Nincs válasz'
+            : `${q.type === 'choice' ? OPTION_LETTERS[selectedIdx] + ') ' : ''}${q.options[selectedIdx]}`;
+
+          if (selectedIdx === q.correctIndex) {
+            totalEarned += q.points;
+            card.classList.add('border-emerald-500');
+            badge.textContent = `${q.points} / ${q.points} pont`;
+            badge.className = 'text-xs font-bold text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-full border border-emerald-300';
+            fb.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-950');
+            fb.innerHTML = `<p class="font-bold text-emerald-800">✓ Helyes válasz! (+${q.points} pont)</p><p class="mt-1">${q.explanation}</p>`;
+            summaryLines.push(`${q.id}. feladat [HELYES - 1/1 pont]: ${chosenText}`);
+          } else {
+            card.classList.add('border-red-400');
+            badge.textContent = `0 / ${q.points} pont`;
+            badge.className = 'text-xs font-bold text-red-800 bg-red-100 px-2.5 py-1 rounded-full border border-red-300';
+            fb.classList.add('bg-red-50', 'border-red-300', 'text-red-950');
+            const userChoiceNote = selectedIdx === -1 ? 'Nem jelöltél meg választ.' : 'A választott megoldás nem helyes.';
+            fb.innerHTML = `<p class="font-bold text-red-800">✗ ${userChoiceNote} (0 pont)</p><p class="mt-1"><strong>Helyes válasz:</strong> ${correctText}</p><p class="mt-1">${q.explanation}</p>`;
+            const errLine = `${q.id}. feladat [HIBÁS - 0/1 pont]: Válasz: "${chosenText}" | Helyes: "${correctText}"`;
+            summaryLines.push(errLine);
+            wrongLines.push(errLine);
+          }
+        } else {
+          // Rövid szöveges válasz kulcsszavas értékelése (2 pont max)
+          const textarea = document.getElementById(`short_input_${q.id}`);
+          textarea.disabled = true;
+          const userRaw = textarea.value.trim();
+          const normAnswer = normalizeText(userRaw);
+
+          let matchedKeywords = 0;
+          if (normAnswer.length > 0) {
+            q.keywords.forEach(kw => {
+              if (normAnswer.includes(kw)) {
+                matchedKeywords++;
+              }
+            });
+          }
+
+          let earned = 0;
+          if (matchedKeywords >= 2) {
+            earned = 2;
+          } else if (matchedKeywords === 1) {
+            earned = 1;
+          }
+
+          totalEarned += earned;
+          badge.textContent = `${earned} / ${q.points} pont`;
+
+          const displayUserText = userRaw || '(Üresen hagyva)';
+          const shortSummary = `${q.id}. feladat [${earned}/2 pont]: "${displayUserText}"`;
+          summaryLines.push(shortSummary);
+          if (earned < 2) {
+            wrongLines.push(shortSummary);
+          }
+          if (q.id === 17) {
+            q17Report = `[${earned}/2 pont] ${displayUserText}`;
+          } else if (q.id === 18) {
+            q18Report = `[${earned}/2 pont] ${displayUserText}`;
+          }
+
+          if (earned === 2) {
+            card.classList.add('border-emerald-500');
+            badge.className = 'text-xs font-bold text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-full border border-emerald-300';
+            fb.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-950');
+            fb.innerHTML = `
+              <p class="font-bold text-emerald-800">✓ Teljes értékű szakmai válasz! (+2 pont)</p>
+              <p class="mt-1"><strong>Mintamegoldás:</strong> ${q.sampleAnswer}</p>
+              <p class="mt-1 text-slate-700">${q.explanation}</p>
+            `;
+          } else if (earned === 1) {
+            card.classList.add('border-amber-400');
+            badge.className = 'text-xs font-bold text-amber-900 bg-amber-100 px-2.5 py-1 rounded-full border border-amber-300';
+            fb.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-950');
+            fb.innerHTML = `
+              <p class="font-bold text-amber-900">◐ Részben helyes válasz (+1 pont)</p>
+              <p class="mt-1"><strong>Mintamegoldás:</strong> ${q.sampleAnswer}</p>
+              <p class="mt-1 text-slate-700">${q.explanation}</p>
+            `;
+          } else {
+            card.classList.add('border-red-400');
+            badge.className = 'text-xs font-bold text-red-800 bg-red-100 px-2.5 py-1 rounded-full border border-red-300';
+            fb.classList.add('bg-red-50', 'border-red-300', 'text-red-950');
+            fb.innerHTML = `
+              <p class="font-bold text-red-800">✗ Nem tartalmazta a szükséges szakkifejezéseket (0 pont)</p>
+              <p class="mt-1"><strong>Mintamegoldás:</strong> ${q.sampleAnswer}</p>
+              <p class="mt-1 text-slate-700">${q.explanation}</p>
+            `;
+          }
+        }
+      });
+
+      // Összesítő megjelenítése
+      const percentage = Math.round((totalEarned / maxPoints) * 100);
+
+      let gradeText = 'Elégtelen (1)';
+      let gradeClasses = 'bg-red-100 text-red-900 border border-red-300';
+      if (percentage >= 85) {
+        gradeText = 'Jeles (5)';
+        gradeClasses = 'bg-emerald-100 text-emerald-900 border border-emerald-300';
+      } else if (percentage >= 70) {
+        gradeText = 'Jó (4)';
+        gradeClasses = 'bg-teal-100 text-teal-900 border border-teal-300';
+      } else if (percentage >= 55) {
+        gradeText = 'Közepes (3)';
+        gradeClasses = 'bg-amber-100 text-amber-900 border border-amber-300';
+      } else if (percentage >= 40) {
+        gradeText = 'Elégséges (2)';
+        gradeClasses = 'bg-orange-100 text-orange-900 border border-orange-300';
+      }
+
+      document.getElementById('resStudentInfo').textContent = `${studentName} (${studentClass})`;
+
+      const now = new Date();
+      const formattedTimestamp = `${now.toLocaleDateString('hu-HU')} ${now.toLocaleTimeString('hu-HU', { hour: '2-digit', minute: '2-digit' })}`;
+      document.getElementById('resTimestamp').textContent = `Kiértékelés időpontja: ${formattedTimestamp}`;
+
+      document.getElementById('resScore').textContent = `${totalEarned} / ${maxPoints} pont`;
+      document.getElementById('resPercent').textContent = `${percentage}%-os teljesítmény`;
+
+      const gradeBadge = document.getElementById('resGradeBadge');
+      gradeBadge.textContent = `Érdemjegy javaslat: ${gradeText}`;
+      gradeBadge.className = `inline-block px-4 py-1.5 rounded-xl font-bold text-base ${gradeClasses}`;
+
+      const resultSection = document.getElementById('resultSection');
+      resultSection.classList.remove('hidden');
+
+      const submitBtn = document.getElementById('submitBtn');
+      submitBtn.disabled = true;
+      submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+
+      isSubmitted = true;
+      resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      // Formspree beküldési adatcsomag összeállítása és elküldése
+      const activeEndpoint = getActiveFormspreeEndpoint();
+      const payload = {
+        _subject: `Mezőgazdasági gépész kvíz: ${studentName} (${studentClass}) – ${totalEarned}/${maxPoints} pont (${gradeText})`,
+        Tanulo_neve: studentName,
+        Osztaly_csoport: studentClass,
+        Kitoltes_idopontja: formattedTimestamp,
+        Elert_pontszam: `${totalEarned} / ${maxPoints} pont`,
+        Szazalek: `${percentage}%`,
+        Javasolt_erdemjegy: gradeText,
+        Q17_rovid_valasz: q17Report,
+        Q18_rovid_valasz: q18Report,
+        Hibas_vagy_hianyos_feladatok: wrongLines.length > 0 ? wrongLines.join('\n') : 'Nincs hibás feladat (100% hibátlan)!',
+        Osszesitett_valaszkivonat_1_18: summaryLines.join('\n')
+      };
+
+      await sendResultsToFormspree(activeEndpoint, payload);
+    }
+
+    // Teszt alaphelyzetbe állítása
+    function resetQuiz() {
+      isSubmitted = false;
+      hideBanner();
+      document.getElementById('resultSection').classList.add('hidden');
+      document.getElementById('selectedMarkerStatus').textContent = 'Kiválasztott jelölés: nincs (kattints egy számra)';
+      document.querySelectorAll('.engine-part').forEach(el => el.classList.remove('active-part'));
+      document.querySelectorAll('.callout-group').forEach(el => el.classList.remove('active-callout'));
+
+      const submitBtn = document.getElementById('submitBtn');
+      submitBtn.disabled = false;
+      submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+
+      renderAllQuestions();
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Inicializálás oldalbetöltéskor
+    window.addEventListener('DOMContentLoaded', () => {
+      initTeacherPanel();
+      renderAllQuestions();
+      initSvgInteractions();
+      updateProgress();
+
+      document.getElementById('submitBtn').addEventListener('click', evaluateQuiz);
+      document.getElementById('resetBtn').addEventListener('click', resetQuiz);
+    });
+  </script>
+</body>
+</html>
